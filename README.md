@@ -79,7 +79,7 @@ After a core change: `git -C core pull origin main`, rebuild, and commit the new
 
 ## How it is built
 
-The shared code (sign-in, MCP client, actions, model gateway, pricing and the panel UI) lives in [Wiro-Extension-Core](https://github.com/wiroai/Wiro-Extension-Core), included here as the `core/` submodule. This repo adds the Firefox parts:
+The shared code (sign-in, the Wiro API client, actions, model gateway, pricing and the panel UI) lives in [Wiro-Extension-Core](https://github.com/wiroai/Wiro-Extension-Core), included here as the `core/` submodule. This repo adds the Firefox parts:
 
 - `src/platform.ts`: storage, the sign-in window (`browser.identity.launchWebAuthFlow`) and tabs.
 - `src/background.ts`: the background page. It builds the right-click menus and opens the sidebar on a click; the toolbar button toggles the sidebar.
@@ -88,7 +88,9 @@ The shared code (sign-in, MCP client, actions, model gateway, pricing and the pa
 
 ## Sign-in
 
-Sign-in uses the Wiro OAuth server at `mcp.wiro.ai` (PKCE, no API key in the browser). Firefox catches the loopback redirect `http://127.0.0.1/mozoauth2/<id>`, where `<id>` comes from `identity.getRedirectURL()`.
+Sign-in uses Wiro's OAuth 2.1 server on `api.wiro.ai` (PKCE, no API key in the browser) with the add-on's own OAuth client, `wiro-extension-firefox`, and the add-on then calls the Wiro API (`https://api.wiro.ai/v1`) directly. Firefox catches the loopback redirect `http://127.0.0.1/mozoauth2/<id>`, where `<id>` comes from `identity.getRedirectURL()`.
+
+Version 0.2.0 asks everyone to sign in once more: the sign-in of earlier versions is ended and removed.
 
 ## Notes for the addons.mozilla.org review
 

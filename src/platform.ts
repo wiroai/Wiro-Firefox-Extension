@@ -23,8 +23,8 @@ function store(area: browser.storage.StorageArea, areaName: string): KeyValueSto
 
 // Firefox catches a loopback redirect of the form
 // http://127.0.0.1/mozoauth2/<id>, where <id> is the first label of
-// identity.getRedirectURL(). Wiro's sign-in server accepts loopback redirects,
-// so this needs no entry on its list of known redirect addresses.
+// identity.getRedirectURL() and follows from the add-on's ID. Wiro's sign-in
+// server knows this address for the add-on's OAuth client.
 function redirectUri(): string {
   const host = new URL(browser.identity.getRedirectURL()).hostname;
   return `http://127.0.0.1/mozoauth2/${host.split('.')[0]}`;
@@ -35,7 +35,7 @@ export const firefoxPlatform: Platform = {
   version: browser.runtime.getManifest().version,
   storage: store(browser.storage.local, 'local'),
   session: store(browser.storage.session, 'session'),
-  clientName: 'Wiro for Firefox',
+  clientId: 'wiro-extension-firefox',
   redirectUri,
   launchAuth: url => browser.identity.launchWebAuthFlow({ url, interactive: true }),
   openTab: url => void browser.tabs.create({ url }),

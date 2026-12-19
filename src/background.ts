@@ -1,5 +1,6 @@
 import { buildMenus, jobFromClick, JOB_KEY, type MenusApi } from '../core/src/background/menus.js';
 import { loadCatalog } from '../core/src/catalog/catalog.js';
+import { OAuth } from '../core/src/auth/oauth.js';
 import { DEFAULT_CONFIG } from '../core/src/config.js';
 import { firefoxPlatform } from './platform.js';
 
@@ -26,6 +27,11 @@ async function setUpMenus(): Promise<void> {
 
 browser.runtime.onInstalled.addListener(() => void setUpMenus());
 browser.runtime.onStartup.addListener(() => void setUpMenus());
+
+// Versions before 0.2.0 signed in somewhere else. After the update that sign-in
+// is ended and dropped, and the sidebar asks for a new one.
+const oauth = new OAuth(firefoxPlatform, DEFAULT_CONFIG);
+browser.runtime.onInstalled.addListener(() => void oauth.dropOldSignIn());
 
 // The toolbar button opens and closes the sidebar.
 browser.action.onClicked.addListener(() => void browser.sidebarAction.toggle());
